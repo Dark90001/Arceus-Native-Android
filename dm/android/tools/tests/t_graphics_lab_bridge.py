@@ -5,7 +5,7 @@
 from pathlib import Path
 import sys
 
-ROOT = Path(__file__).resolve().parents[3]
+ROOT = Path(__file__).resolve().parents[4]
 JAVA = ROOT / "dm/android/app/java/com/nxnative"
 NATIVE = ROOT / "dm/android/app/jni/android_main.c"
 
