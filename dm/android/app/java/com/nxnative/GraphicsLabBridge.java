@@ -131,8 +131,18 @@ final class GraphicsLabBridge {
         appendDeviceTelemetry(data);
         Bundle result = call("session_heartbeat", data);
         if (result == null || !result.getBoolean("ok", false)) {
-            Log.w(TAG, "Lab heartbeat rejected: " + (result == null ? "NO_PROVIDER_RESPONSE"
-                    : result.getString("error", "UNKNOWN_ERROR")));
+            String error = result == null ? "NO_PROVIDER_RESPONSE"
+                    : result.getString("error", "UNKNOWN_ERROR");
+            Log.w(TAG, "Lab heartbeat rejected: " + error);
+            if ("UNKNOWN_SESSION".equals(error) && !closed) {
+                // Lab may have recovered a stale session after its process restarted.
+                // Start a fresh session rather than leaving the port disconnected forever.
+                sessionId = "";
+                handler.post(() -> {
+                    handler.removeCallbacks(heartbeat);
+                    attemptStart();
+                });
+            }
         }
     }
 
