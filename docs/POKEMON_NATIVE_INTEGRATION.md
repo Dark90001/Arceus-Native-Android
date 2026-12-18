@@ -45,9 +45,9 @@ Base: `main`
 - Working branch created from `main`.
 - Source files and Mali-G615 reference profile inspected.
 - No source changes to the engine or controls in this audit commit.
-- Added `GraphicsLabBridge.java`: best-effort `ContentResolver.call()` session client, asynchronous worker, automatic retry, 5-second FPS heartbeat, and session close. Lab unavailability does not block gameplay.
+- Added `GraphicsLabBridge.java`: best-effort `ContentResolver.call()` session client, asynchronous worker, automatic retry, 5-second FPS heartbeat, lightweight Android memory/thermal telemetry, and session close. Lab unavailability does not block gameplay.
 - Connected `GameActivity` to start the Arceus session after the game activity is ready and close it on activity destruction.
 - Updated the APK manifest template with one consolidated `<queries>` block that declares the Lab ContentProvider authority (and preserves any setup-source package queries), required for reliable provider discovery under Android package visibility rules.
 - The bridge uses the existing Lab protocol authority and sends the Arceus Title ID from `GameSettings.game()`; Lab identifies the caller by its signing certificate and stores sessions by package and Title ID. The Lab branch now exports each session to a separate per-game folder and retains records per game; the internal SQLite database remains shared.
-- Native PRESENT_TRACE / DISPATCH_TRACE transfer is not enabled in this Arceus change; only session metadata and FPS/frame-count heartbeats are sent.
+- Native PRESENT_TRACE / DISPATCH_TRACE transfer is not enabled in this Arceus change. Heartbeats include frame count, FPS, system-available memory, native heap allocation, and Android thermal status when supported; these are public Android process/device metrics, not GPU VRAM measurements.
 - APK build, Java/native compilation, provider round-trip, and physical-device validation are still pending. GitHub Actions runs triggered by the Lab commits terminated before any job steps or runner assignment, so they do not provide a compile result.
