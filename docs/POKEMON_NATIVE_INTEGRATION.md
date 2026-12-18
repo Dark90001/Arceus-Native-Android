@@ -47,7 +47,7 @@ Base: `main`
 - No source changes to the engine or controls in this audit commit.
 - Added `GraphicsLabBridge.java`: best-effort `ContentResolver.call()` session client, asynchronous worker, automatic retry, 5-second FPS heartbeat, and session close. Lab unavailability does not block gameplay.
 - Connected `GameActivity` to start the Arceus session after the game activity is ready and close it on activity destruction.
-- Updated the APK manifest template to declare visibility of the Lab ContentProvider authority, required for reliable provider discovery under Android package visibility rules.
+- Updated the APK manifest template with one consolidated `<queries>` block that declares the Lab ContentProvider authority (and preserves any setup-source package queries), required for reliable provider discovery under Android package visibility rules.
 - The bridge uses the existing Lab protocol authority and sends the Arceus Title ID from `GameSettings.game()`; Lab identifies the caller by its signing certificate and stores sessions by package and Title ID. This is logical game separation; dedicated per-game export folders/database files still need implementation in Lab.
 - Native PRESENT_TRACE / DISPATCH_TRACE transfer is not enabled in this Arceus change; only session metadata and FPS/frame-count heartbeats are sent.
 - APK build, Java/native compilation, provider round-trip, and physical-device validation are still pending.
