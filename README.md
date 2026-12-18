@@ -4,6 +4,9 @@
 
 **Pokémon Legends: Arceus (Switch, update 1.1.1) running natively on Android.** This is not emulation. The game's own ARM64 code runs on the phone, and its graphics are drawn by a native Vulkan renderer. Arceus Native is built on the [Galar Native](https://github.com/simipoB/Galar-Native-Android) engine.
 
+> [!CAUTION]
+> **This project is discontinued.** 1.1.16 (December 18, 2026) is the last release: there will be no more updates or fixes. The app, its releases and the code stay available as they are. Thank you for playing and for every report.
+
 > [!NOTE]
 > **Version 1.1** is current: [download it](https://github.com/simipoB/Arceus-Native-Android/releases/latest). It adds a new native Vulkan renderer that holds a locked 30 fps on a Galaxy S25+ (Snapdragon 8 Elite, Adreno 830). Other phones may behave differently: see [Compatibility](#compatibility).
 
