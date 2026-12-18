@@ -128,10 +128,37 @@ final class GraphicsLabBridge {
         data.putString("session_id", id);
         data.putLong("frame_count", frames);
         data.putDouble("fps", fps);
+        appendDeviceTelemetry(data);
         Bundle result = call("session_heartbeat", data);
         if (result == null || !result.getBoolean("ok", false)) {
             Log.w(TAG, "Lab heartbeat rejected: " + (result == null ? "NO_PROVIDER_RESPONSE"
                     : result.getString("error", "UNKNOWN_ERROR")));
+        }
+    }
+
+    /** Small public Android metrics sample; no game memory or content is inspected. */
+    private void appendDeviceTelemetry(Bundle data) {
+        try {
+            android.app.ActivityManager manager =
+                    (android.app.ActivityManager) activity.getSystemService(Activity.ACTIVITY_SERVICE);
+            if (manager != null) {
+                android.app.ActivityManager.MemoryInfo memory =
+                        new android.app.ActivityManager.MemoryInfo();
+                manager.getMemoryInfo(memory);
+                data.putLong("memory_available_bytes", memory.availMem);
+                data.putLong("memory_total_bytes", memory.totalMem);
+            }
+        } catch (Throwable ignored) { }
+        try {
+            data.putLong("native_heap_allocated_bytes",
+                    android.os.Debug.getNativeHeapAllocatedSize());
+        } catch (Throwable ignored) { }
+        if (android.os.Build.VERSION.SDK_INT >= 29) {
+            try {
+                android.os.PowerManager power =
+                        activity.getSystemService(android.os.PowerManager.class);
+                if (power != null) data.putInt("thermal_status", power.getCurrentThermalStatus());
+            } catch (Throwable ignored) { }
         }
     }
 
