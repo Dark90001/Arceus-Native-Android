@@ -20,6 +20,7 @@ public final class GameActivity extends NativeActivity implements InputManager.I
     private static native void nativeAudioGain(float g);   // (android_main.c -> aaudio_unit.c dm_audio_gain: the game's sound turned down while another app listens)
     private static native void nativeCallPause(boolean on);   // (android_main.c: the game paused, with its sound, while a call is on)   // (android_main.c -> nvn_vk.c nvn_vk_mem_pressure: the engine's caches given back)
     private InputManager im;
+    private GraphicsLabBridge graphicsLabBridge;
     static volatile boolean alive;   // the game runs in this process (SetupActivity: the app icon goes back to it rather than to the setup screen)
     static boolean viaSetup;   // this process started the game from the setup screen (SetupActivity.startGame)
 
@@ -38,6 +39,9 @@ public final class GameActivity extends NativeActivity implements InputManager.I
         //   the game named, so the launcher of two games does not come in between)
         if (!viaSetup && (SetupActivity.pendingWork(this, GameSettings.dir(this)) || SetupActivity.shadersStale(this, GameSettings.dir(this)))) { startActivity(new Intent(this, SetupActivity.class).putExtra("game", GameSettings.game(this)[0])); finish(); return; }
         alive = true;
+        // Best-effort Lab session; its absence must never block gameplay.
+        graphicsLabBridge = new GraphicsLabBridge(this, GameActivity::nativeFrames);
+        graphicsLabBridge.start();
         im = getSystemService(InputManager.class);
         if (im != null) im.registerInputDeviceListener(this, null);
         check();
@@ -447,7 +451,7 @@ public final class GameActivity extends NativeActivity implements InputManager.I
     @Override protected void onStart() { super.onStart(); GameHold.hold(this, "game", true); }   // (the fast cores while on screen: GameHold)
     // (held until the game ends, not only while on screen: the game keeps playing in the background by default (android_main.c bg_play), and without the
     //   service Android counts it a cached app and kills it for its CPU use: S25+ 12-10, "EXCESSIVE CPU USAGE" a few minutes after another app came up)
-    @Override protected void onDestroy() { if (recCb != null) { android.media.AudioManager am = getSystemService(android.media.AudioManager.class); if (am != null) am.unregisterAudioRecordingCallback(recCb); recCb = null; } callH.removeCallbacks(audioOthersR);
+    @Override protected void onDestroy() { if (graphicsLabBridge != null) { graphicsLabBridge.close(); graphicsLabBridge = null; } if (recCb != null) { android.media.AudioManager am = getSystemService(android.media.AudioManager.class); if (am != null) am.unregisterAudioRecordingCallback(recCb); recCb = null; } callH.removeCallbacks(audioOthersR);
         if (isFinishing()) OnlineBridge.quit();   // (the game closed: out of the room at once)
         GameHold.hold(this, "game", false); liveOn = false; alive = false; if (im != null) im.unregisterInputDeviceListener(this); super.onDestroy(); }
     @Override public void onInputDeviceAdded(int id) { check(); }
