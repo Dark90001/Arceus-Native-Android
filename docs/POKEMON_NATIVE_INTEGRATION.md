@@ -29,15 +29,15 @@ Base: `main`
 - This is a simulation/reference profile, not proof of runtime compatibility on the user's Infinix device. Real-device Vulkan enumeration, driver identity, rendering and frame-time tests remain required.
 - README compatibility notes say Mali was not validated by the upstream maintainer; treat PanVK and the system driver as separate test configurations, not assumed fixes.
 
-## Integration work still required
+## Integration work remaining
 
-1. Define an Arceus-specific, versioned Lab session contract (game ID, package/build identity, GPU/driver, renderer, FPS/frame times, thermal/memory samples, crash/log references).
-2. Add a low-overhead native-to-Android session bridge. It must start/heartbeat/end sessions automatically, survive activity pause/resume correctly, and avoid blocking the render/input threads.
-3. Export reports into an Arceus-only directory and database namespace. Preserve raw logs and distinguish system-driver vs PanVK runs.
-4. Add diagnostics for frame pacing, renderer/driver identity, memory pressure, thermal state, shader/cache events, and user-supplied frame captures. Do not claim automated visual anomaly detection until image analysis is implemented and validated.
-5. Validate every touch action against the game's actual HUD/menu and the current main-build profile. Include field movement, camera, A/B/X/Y, L/R, ZL/ZR, D-pad, +/−, menu, Satchel, map, ride switching, throwing, and menu selection.
-6. Add tests for session lifecycle, game isolation, missing Lab, Lab unavailable, and crash/restart recovery.
-7. Build a debug APK and run device validation before publishing any APK or declaring the integration complete.
+1. **Session contract and bridge: implemented in this branch.** Reuses the existing version-1 Lab protocol, with Arceus Title ID and package/build metadata.
+2. **Per-game storage and exports: pending.** The current provider stores a shared session database with Title ID/package columns; Lab still needs dedicated per-game report folders or databases and per-game views, as requested for the ecosystem.
+3. Add diagnostics for renderer/driver identity, memory pressure, thermal state, shader/cache events, and user-supplied frame captures. Present/dispatch traces are not yet sent by this bridge. Do not claim automated visual anomaly detection until image analysis is implemented and validated.
+4. Validate every touch action against the game's actual HUD/menu and the current main-build profile. Include field movement, camera, A/B/X/Y, L/R, ZL/ZR, D-pad, +/−, menu, Satchel, map, ride switching, throwing, and menu selection.
+5. Add tests for session lifecycle, game isolation, missing Lab, Lab unavailable, and crash/restart recovery.
+6. Build a debug APK and run device validation before publishing any APK or declaring the integration complete.
+7. Update the installed Lumiose Graphics Lab to a build that includes LabIntegrationProvider (the current Lab source branch contains it) before on-device session validation.
 
 ## Validation status
 
