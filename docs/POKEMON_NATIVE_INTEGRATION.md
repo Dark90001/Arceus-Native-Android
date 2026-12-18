@@ -32,7 +32,7 @@ Base: `main`
 ## Integration work remaining
 
 1. **Session contract and bridge: implemented in this branch.** Reuses the existing version-1 Lab protocol, with Arceus Title ID and package/build metadata.
-2. **Per-game storage and exports: pending.** The current provider stores a shared session database with Title ID/package columns; Lab still needs dedicated per-game report folders or databases and per-game views, as requested for the ecosystem.
+2. **Per-game storage and exports: implemented in the Lab branch, pending build/device validation.** Completed Native sessions export independent JSON files under `Download/Lumiose Graphics Lab/Games/<Game>_<TitleID>/`. Lab retains up to 20 sessions per game/Title ID and port package, and stale sessions are marked `INTERRUPTED` and exported on provider startup after 30 seconds without a heartbeat. The internal SQLite database remains shared for compatibility; per-game isolation is enforced in retention and exported report paths.
 3. Add diagnostics for renderer/driver identity, memory pressure, thermal state, shader/cache events, and user-supplied frame captures. Present/dispatch traces are not yet sent by this bridge. Do not claim automated visual anomaly detection until image analysis is implemented and validated.
 4. Validate every touch action against the game's actual HUD/menu and the current main-build profile. Include field movement, camera, A/B/X/Y, L/R, ZL/ZR, D-pad, +/−, menu, Satchel, map, ride switching, throwing, and menu selection.
 5. Add tests for session lifecycle, game isolation, missing Lab, Lab unavailable, and crash/restart recovery.
@@ -48,6 +48,6 @@ Base: `main`
 - Added `GraphicsLabBridge.java`: best-effort `ContentResolver.call()` session client, asynchronous worker, automatic retry, 5-second FPS heartbeat, and session close. Lab unavailability does not block gameplay.
 - Connected `GameActivity` to start the Arceus session after the game activity is ready and close it on activity destruction.
 - Updated the APK manifest template with one consolidated `<queries>` block that declares the Lab ContentProvider authority (and preserves any setup-source package queries), required for reliable provider discovery under Android package visibility rules.
-- The bridge uses the existing Lab protocol authority and sends the Arceus Title ID from `GameSettings.game()`; Lab identifies the caller by its signing certificate and stores sessions by package and Title ID. This is logical game separation; dedicated per-game export folders/database files still need implementation in Lab.
+- The bridge uses the existing Lab protocol authority and sends the Arceus Title ID from `GameSettings.game()`; Lab identifies the caller by its signing certificate and stores sessions by package and Title ID. The Lab branch now exports each session to a separate per-game folder and retains records per game; the internal SQLite database remains shared.
 - Native PRESENT_TRACE / DISPATCH_TRACE transfer is not enabled in this Arceus change; only session metadata and FPS/frame-count heartbeats are sent.
-- APK build, Java/native compilation, provider round-trip, and physical-device validation are still pending.
+- APK build, Java/native compilation, provider round-trip, and physical-device validation are still pending. GitHub Actions runs triggered by the Lab commits terminated before any job steps or runner assignment, so they do not provide a compile result.
